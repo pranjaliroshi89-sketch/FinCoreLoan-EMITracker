@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinCore | Loan &amp; EMI Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="bi bi-bank2"></i></div>
+            <div>
+                <div class="fw-bold fs-6">FinCore Banking</div>
+                <div class="text-white-50" style="font-size: 0.72rem;">Loan &amp; EMI Tracker</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-item-btn active" data-section="dashboard" onclick="switchSection('dashboard', this)">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </button>
+            <button class="nav-item-btn" data-section="borrowers" onclick="switchSection('borrowers', this)">
+                <i class="bi bi-people-fill"></i> Borrowers
+            </button>
+            <button class="nav-item-btn" data-section="loans" onclick="switchSection('loans', this)">
+                <i class="bi bi-cash-stack"></i> Loans
+            </button>
+            <button class="nav-item-btn" data-section="emis" onclick="switchSection('emis', this)">
+                <i class="bi bi-calendar2-check-fill"></i> EMI Payments
+            </button>
+            <button class="nav-item-btn" data-section="reports" onclick="switchSection('reports', this)">
+                <i class="bi bi-bar-chart-line-fill"></i> Reports &amp; Analytics
+            </button>
+        </nav>
+        <div class="p-3 border-top border-secondary border-opacity-25">
+            <a href="/api/auth/logout" class="btn btn-outline-light btn-sm w-100">
+                <i class="bi bi-box-arrow-right me-2"></i>Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('show')">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <h5 class="mb-0 fw-bold" id="pageTitle">Executive Dashboard</h5>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-light text-dark border px-3 py-2">
+                    <i class="bi bi-person-circle me-1 text-primary"></i>
+                    <span id="adminUsername">admin</span>
+                </span>
+            </div>
+        </header>
+
+        <main class="content-area">
+            <!-- Toast Notification -->
+            <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+                <div id="liveToast" class="toast align-items-center border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body fw-medium" id="toastMessage"></div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SECTION 1: DASHBOARD ==================== -->
+            <section id="section-dashboard">
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Total Borrowers</div>
+                                    <h3 class="fw-bold mt-1 mb-0" id="kpiTotalBorrowers">0</h3>
+                                </div>
+                                <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-people"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Total / Active Loans</div>
+                                    <h3 class="fw-bold mt-1 mb-0"><span id="kpiTotalLoans">0</span> <small class="text-success fs-6">(<span id="kpiActiveLoans">0</span> active)</small></h3>
+                                </div>
+                                <div class="kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-bank"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Total Loan Disbursed</div>
+                                    <h3 class="fw-bold mt-1 mb-0" id="kpiTotalLoanAmount">₹0</h3>
+                                </div>
+                                <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-currency-rupee"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Total EMI Collected</div>
+                                    <h3 class="fw-bold mt-1 mb-0 text-success" id="kpiTotalEmiCollected">₹0</h3>
+                                </div>
+                                <div class="kpi-icon bg-teal bg-opacity-10 text-success"><i class="bi bi-check2-circle"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Pending EMIs</div>
+                                    <h3 class="fw-bold mt-1 mb-0 text-warning" id="kpiPendingEmis">0</h3>
+                                </div>
+                                <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Overdue EMIs</div>
+                                    <h3 class="fw-bold mt-1 mb-0 text-danger" id="kpiOverdueEmis">0</h3>
+                                </div>
+                                <div class="kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-xl-6">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Total Outstanding Balance (Active Loans)</div>
+                                    <h3 class="fw-bold mt-1 mb-0 text-primary" id="kpiOutstandingBalance">₹0</h3>
+                                </div>
+                                <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-wallet2"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-8">
+                        <div class="panel-card p-3 h-100">
+                            <h6 class="fw-bold mb-3">Monthly EMI Collection</h6>
+                            <canvas id="monthlyCollectionChart" height="110"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="panel-card p-3 h-100">
+                            <h6 class="fw-bold mb-3">Loan Distribution by Type</h6>
+                            <canvas id="loanDistributionChart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tables Row -->
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <div class="panel-card">
+                            <div class="panel-header"><h6 class="fw-bold mb-0">Recent EMI Transactions</h6></div>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead><tr><th>Borrower</th><th>Inst #</th><th>Paid</th><th>Date</th><th>Status</th></tr></thead>
+                                    <tbody id="recentTxTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="panel-card">
+                            <div class="panel-header"><h6 class="fw-bold mb-0">Upcoming EMI Payments</h6></div>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead><tr><th>Borrower</th><th>Inst #</th><th>Due Date</th><th>Amount</th></tr></thead>
+                                    <tbody id="upcomingEmiTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 2: BORROWERS ==================== -->
+            <section id="section-borrowers" class="d-none">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="input-group" style="max-width: 340px;">
+                            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                            <input type="text" id="borrowerSearch" class="form-control" placeholder="Search name, email, phone..." oninput="loadBorrowers()">
+                        </div>
+                        <button class="btn btn-teal" onclick="openBorrowerModal()">
+                            <i class="bi bi-person-plus me-1"></i> Add Borrower
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>Full Name</th><th>Email</th><th>Phone</th><th>DOB</th><th>Registered</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="borrowersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 3: LOANS ==================== -->
+            <section id="section-loans" class="d-none">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <select id="loanStatusFilter" class="form-select" style="width: 180px;" onchange="loadLoans()">
+                                <option value="">All Statuses</option>
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="COMPLETED">COMPLETED</option>
+                                <option value="DEFAULTED">DEFAULTED</option>
+                                <option value="CLOSED">CLOSED</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-navy" onclick="openLoanModal()">
+                            <i class="bi bi-plus-circle me-1"></i> Create New Loan
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Loan ID</th><th>Borrower</th><th>Type</th><th>Principal</th><th>Rate</th><th>Tenure</th><th>Monthly EMI</th><th>Outstanding</th><th>Status</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loansTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 4: EMI PAYMENTS ==================== -->
+            <section id="section-emis" class="d-none">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <select id="emiFilterSelect" class="form-select" style="width: 200px;" onchange="loadEmis()">
+                                <option value="all">All Installments</option>
+                                <option value="upcoming">Upcoming</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="PARTIALLY_PAID">Partially Paid</option>
+                                <option value="overdue">Overdue</option>
+                                <option value="PAID">Paid</option>
+                            </select>
+                            <input type="text" id="emiSearchInput" class="form-control" style="width: 240px;" placeholder="Filter by borrower or loan ID..." oninput="renderEmisTable()">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>EMI ID</th><th>Loan #</th><th>Borrower</th><th>Inst #</th><th>Due Date</th><th>EMI Amount</th><th>Paid</th><th>Status</th><th>Paid Date</th><th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="emisTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 5: REPORTS & ANALYTICS ==================== -->
+            <section id="section-reports" class="d-none">
+                <div class="panel-card p-3 mb-3">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Report Type</label>
+                            <select id="reportTypeSelect" class="form-select" onchange="generateReport()">
+                                <option value="borrowers">Total Borrower Report</option>
+                                <option value="active_loans">Active Loan Report</option>
+                                <option value="completed_loans">Completed Loan Report</option>
+                                <option value="pending_emis">Pending EMI Report</option>
+                                <option value="overdue_emis">Overdue EMI Report</option>
+                                <option value="paid_emis">EMI Collection History</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">From Date</label>
+                            <input type="date" id="reportFromDate" class="form-control" onchange="generateReport()">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">To Date</label>
+                            <input type="date" id="reportToDate" class="form-control" onchange="generateReport()">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-teal w-100" onclick="exportReportCsv()">
+                                <i class="bi bi-download me-1"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <h6 class="fw-bold mb-0" id="reportTableTitle">Report Results</h6>
+                        <span class="badge bg-secondary" id="reportRowCount">0 records</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead id="reportTableHead"></thead>
+                            <tbody id="reportTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Borrower Modal -->
+    <div class="modal fade" id="borrowerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" onsubmit="saveBorrower(event)">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="borrowerModalTitle">Add Borrower</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="borrowerId">
+                    <div class="mb-3"><label class="form-label small fw-semibold">Full Name *</label><input type="text" id="bFullName" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Email *</label><input type="email" id="bEmail" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Phone Number *</label><input type="text" id="bPhone" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Address *</label><input type="text" id="bAddress" class="form-control" required></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label small fw-semibold">Date of Birth *</label><input type="date" id="bDob" class="form-control" required></div>
+                        <div class="col-md-6 mb-3"><label class="form-label small fw-semibold">Gov ID Ref</label><input type="text" id="bGovId" class="form-control"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-teal">Save Borrower</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Loan Modal -->
+    <div class="modal fade" id="loanModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <form class="modal-content" onsubmit="saveLoan(event)">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Create New Loan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Borrower *</label>
+                            <select id="lBorrowerId" class="form-select" required></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Loan Type *</label>
+                            <select id="lType" class="form-select" required>
+                                <option value="PERSONAL_LOAN">Personal Loan</option>
+                                <option value="HOME_LOAN">Home Loan</option>
+                                <option value="EDUCATION_LOAN">Education Loan</option>
+                                <option value="VEHICLE_LOAN">Vehicle Loan</option>
+                                <option value="BUSINESS_LOAN">Business Loan</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Principal Amount (₹) *</label>
+                            <input type="number" step="0.01" min="100" id="lPrincipal" class="form-control" required oninput="previewEmi()">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Annual Interest Rate (%) *</label>
+                            <input type="number" step="0.01" min="0" max="100" id="lRate" class="form-control" required oninput="previewEmi()">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Tenure (Months) *</label>
+                            <input type="number" min="1" max="360" id="lTenure" class="form-control" required oninput="previewEmi()">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Loan Start Date *</label>
+                            <input type="date" id="lStartDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-light rounded-3 border">
+                        <div class="row text-center">
+                            <div class="col-4"><div class="small text-muted">Monthly EMI</div><div class="fw-bold fs-5 text-primary" id="previewMonthlyEmi">₹0.00</div></div>
+                            <div class="col-4"><div class="small text-muted">Total Interest</div><div class="fw-bold fs-5 text-warning" id="previewTotalInterest">₹0.00</div></div>
+                            <div class="col-4"><div class="small text-muted">Total Repayment</div><div class="fw-bold fs-5 text-success" id="previewTotalRepayment">₹0.00</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-navy">Disburse Loan &amp; Generate Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Record Payment Modal -->
+    <div class="modal fade" id="paymentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" onsubmit="submitEmiPayment(event)">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Record EMI Payment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="payEmiId">
+                    <div class="alert alert-light border small mb-3" id="payEmiInfo"></div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Payment Amount (₹) *</label>
+                        <input type="number" step="0.01" min="0.01" id="payAmount" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Payment Date *</label>
+                        <input type="date" id="payDate" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Transaction Reference (Optional)</label>
+                        <input type="text" id="payRef" class="form-control" placeholder="Auto-generated if left blank">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-teal">Confirm Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Borrower / Loan Details Modal -->
+    <div class="modal fade" id="detailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="detailsModalTitle">Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detailsModalBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
